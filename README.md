@@ -61,6 +61,35 @@ docker run --name ai-development-environment \
   ghcr.io/bludesign/ai-development-environment:latest
 ```
 
+The control agent is also available as a separate, outbound-only image. Persist
+both its enrollment and AI-provider credentials, and bind mount managed
+repositories at the paths registered with the server:
+
+```bash
+docker volume create ai-development-environment-agent-data
+docker volume create ai-development-environment-agent-home
+
+docker run --rm \
+  --volume ai-development-environment-agent-data:/data \
+  --volume ai-development-environment-agent-home:/home/node \
+  ghcr.io/bludesign/ai-development-environment-control-agent:latest \
+  enroll \
+  --server https://aide.example.com \
+  --websocket-server wss://aide.example.com/graphql \
+  --enrollment-token <one-time-token>
+
+docker run --detach --restart unless-stopped \
+  --name ai-development-environment-control-agent \
+  --volume ai-development-environment-agent-data:/data \
+  --volume ai-development-environment-agent-home:/home/node \
+  --volume /absolute/path/to/repositories:/absolute/path/to/repositories \
+  ghcr.io/bludesign/ai-development-environment-control-agent:latest
+```
+
+The Linux image includes Git, SSH, Codex, OpenCode, and the Claude Agent SDK.
+Xcode, iOS build, build-data, and signing jobs require the macOS control agent
+installed through npm or Homebrew.
+
 Full instructions, including enrolling a control agent, are in the [Quickstart](https://ai-development-environment.mintlify.app/quickstart).
 
 ## License
